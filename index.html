@@ -1,0 +1,326 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="style.css"></head><body>
+<title>JS Basics Quest</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="JS Basics Quest is a level-by-level browser game about predicting JavaScript console output. Players type the printed lines for 100 code snippets, read an explanation after each correct answer, earn stars per level and climb a local leaderboard. Dark arcade look with animated transitions. Other names: JavaScript quiz, JS output challenge, console.log puzzle game.">
+
+
+<div class="wrap">
+  <!-- HOME -->
+  <main id="home">
+    <header class="hero">
+      <div>
+        <div class="eyebrow">Technical Round &middot; JavaScript</div>
+        <h1>JS Basics Quest</h1>
+        <p>Predict what the console prints. Clear levels, earn stars, read the explanation after every correct answer, and climb the ranking.</p>
+      </div>
+    </header>
+
+    <section class="panel" id="nameBox">
+      <form id="nameForm" class="row" autocomplete="off">
+        <div class="field">
+          <input class="text" id="nameInput" maxlength="20" placeholder="Enter your name to start" aria-label="Player name">
+        </div>
+        <div class="field"><input class="text" id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="PIN, 4 to 6 digits" aria-label="PIN"></div>
+        <button class="btn" type="submit">Start playing</button>
+      </form>
+    </section>
+    <section class="panel" id="whoBox" hidden>
+      <div class="row" style="justify-content:space-between">
+        <span>Playing as <b id="who"></b></span>
+        <button class="btn ghost sm" id="switchBtn" type="button">Switch player</button>
+      </div>
+    </section>
+
+    <div class="stats">
+      <div class="stat"><b id="sPts">0</b><span>Points</span></div>
+      <div class="stat"><b id="sStars">0</b><span>Stars</span></div>
+      <div class="stat"><b id="sLevels">0 / 10</b><span>Levels cleared</span></div>
+    </div>
+
+    <section class="panel extras">
+      <div class="row between">
+        <div>
+          <div class="eyebrow">Difficulty</div>
+          <div class="row" style="margin-top:6px">
+            <button class="btn ghost sm" id="modeEasy" type="button">Easy &middot; 90s &middot; hints free</button>
+            <button class="btn ghost sm" id="modeHard" type="button">Hard &middot; 30s &middot; no hints</button>
+          </div>
+        </div>
+        <button class="btn ghost sm" id="cheatBtn" type="button">Cheat sheet</button>
+      </div>
+      <div class="daily">
+        <div><b>Daily challenge</b><div class="tsub">10 random problems. A new set every day.</div></div>
+        <button class="btn sm" id="dailyBtn" type="button">Play today</button>
+      </div>
+      <div class="daily">
+        <div><b>Race mode (same device)</b><div class="tsub">Two players take turns on 10 random problems.</div></div>
+        <div class="row"><input class="text" id="raceName" maxlength="20" placeholder="Player 2 name" style="width:170px" aria-label="Player 2 name for race mode"><button class="btn sm" id="raceBtn" type="button">Start race</button></div>
+      </div>
+      <div class="daily">
+        <div><b>Pro practice</b><div class="tsub">Random questions by topic, a 5-minute timed test, or your missed questions.</div></div>
+        <div class="row">
+          <select class="text" id="proTopic" style="width:auto" aria-label="Pro topic">
+            <option value="all">All topics</option>
+            <option value="scope">Closures &amp; scope</option>
+            <option value="async">Async &amp; event loop</option>
+            <option value="coercion">Coercion &amp; gotchas</option>
+            <option value="builtins">Arrays &amp; built-ins</option>
+            <option value="mixed">Mixed</option>
+          </select>
+          <select class="text" id="proDiff" style="width:auto" aria-label="Pro difficulty">
+            <option value="all">Any difficulty</option>
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+          <button class="btn sm" id="topicBtn" type="button">Play 10</button>
+          <button class="btn sm" id="miniBtn" type="button">Timed test</button>
+          <button class="btn sm" id="reviewBtn" type="button">Review missed</button>
+          <button class="btn sm" id="explainBtn" type="button">Explain it</button>
+          <button class="btn sm" id="conceptBtn" type="button">Concept cards</button>
+        </div>
+      </div>
+      <div class="daily" id="interviewBox" hidden>
+        <div><b>Interviewer tools</b><div class="tsub">Results dashboard, answer sheet and question editor. Editors only.</div></div>
+        <button class="btn sm" id="interviewBtn" type="button">Open</button>
+      </div>
+      <div class="badges" id="badges"></div>
+    </section>
+
+    <div class="sechead">
+      <h2>Levels</h2>
+      <div class="row">
+        <button class="btn ghost sm" id="themeBtn" type="button">Light theme</button>
+        <button class="btn ghost sm" id="motionBtn" type="button">Motion: on</button>
+        <button class="btn ghost sm" id="soundBtn" type="button">Sound: on</button>
+        <label class="sm" style="display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--muted)">Volume <input type="range" id="volume" min="0" max="100" step="5" style="width:90px" aria-label="Sound volume"> <span id="volumeLabel">100%</span></label>
+        <button class="btn ghost sm" id="boardBtn" type="button">Ranking</button>
+        <button class="btn ghost sm" id="sheetHomeBtn" type="button">Answer sheet</button>
+      </div>
+    </div>
+    <div class="path"><i id="pathFill"></i></div>
+    <div class="map" id="map"></div>
+    <div class="sechead"><h2>JavaScript Pro · 500 problems</h2></div>
+    <div class="map" id="proMap"></div>
+    <section class="panel" style="margin-top:14px">
+      <div class="eyebrow">Your progress</div>
+      <div id="topicBars"></div>
+      <div class="eyebrow" style="margin-top:14px">Last 35 days · <b id="streakDays">0</b> day streak</div>
+      <div class="cal" id="calendar"></div>
+    </section>
+  </main>
+
+  <!-- PLAY -->
+  <main id="play" hidden>
+    <div class="topbar">
+      <button class="btn ghost sm" id="backBtn" type="button">&larr; Levels</button>
+      <div class="lvl" id="lvlTitle"></div>
+      <div class="pill" id="miniPill" hidden></div>
+      <div class="pill" id="streakPill">Streak 0</div>
+      <div class="pill">Score <b id="score">0</b></div>
+      <button class="btn ghost sm" id="cheatBtn2" type="button">Cheat sheet</button>
+    </div>
+    <div class="prog" aria-hidden="true"><i id="prog"></i></div>
+
+    <article class="qcard" id="qcard">
+      <div class="qmeta"><span id="qmeta"></span><span>Predict the output · <span class="timer" id="timer">60s</span></span></div>
+      <div class="code" id="code"></div>
+      <form id="answerForm" autocomplete="off">
+        <div class="inputs" id="inputs"></div>
+        <div class="actions">
+          <button class="btn ghost sm" id="hintBtn" type="button">Hint</button>
+          <button class="btn ghost sm" id="timeBtn" type="button">+30s token</button>
+          <button class="btn ghost sm" id="skipBtn" type="button">Skip token</button>
+          <button class="btn ghost sm" id="revealBtn" type="button">Reveal answer</button>
+          <button class="btn" id="actBtn" type="submit">Check answer</button>
+        </div>
+        <div class="fb" id="fb" role="status" aria-live="polite"></div>
+      </form>
+      <section class="expl" id="expl" hidden>
+        <h3>Explanation</h3>
+        <p id="explText"></p>
+        <div class="thead">Step by step</div>
+        <ol class="trace" id="trace"></ol>
+        <div class="exp-out">Expected output: <span id="explOut"></span></div>
+      </section>
+    </article>
+
+    <p class="cnote" style="text-align:center">Shortcuts: N next · H hint · R reveal · Ctrl+Enter runs code</p>
+
+    <section class="panel cbox" aria-label="Practice compiler">
+      <div class="cbar">
+        <span class="eyebrow">Practice compiler</span>
+        <div class="row">
+          <button class="btn ghost sm" id="resetCode" type="button">Reset code</button>
+          <button class="btn ghost sm" id="checkCode" type="button">Check with compiler</button>
+          <button class="btn sm" id="runCode" type="button">Run ▶</button>
+        </div>
+      </div>
+      <textarea id="src" spellcheck="false" aria-label="Code editor"></textarea>
+      <div class="olabel">Console</div>
+      <pre id="console"></pre>
+      <div class="cnote">Edit the code and press Run, or Ctrl+Enter. Console output and errors appear above. Endless loops are blocked.</div>
+    </section>
+  </main>
+
+  <!-- BOARD -->
+  <main id="board" hidden>
+    <div class="topbar">
+      <button class="btn ghost sm" id="backBtn2" type="button">&larr; Levels</button>
+      <div class="lvl">Ranking</div>
+      <span></span>
+    </div>
+    <div id="podium" class="podium" hidden></div>
+    <div class="row" style="margin-bottom:10px"><label class="tsub">Ranking for <select class="text" id="boardLevel" style="width:auto" aria-label="Leaderboard level or topic"></select></label></div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Rank</th><th>Player</th><th>Stars</th><th>Levels</th><th>Points</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="row" style="margin-top:12px"><button class="btn ghost sm" id="exportBtn" type="button">Show CSV export</button></div>
+    <textarea class="csv" id="csvOut" readonly hidden></textarea>
+    <button class="btn ghost sm" id="copyCsv" type="button" hidden>Copy CSV</button>
+    <div class="row" style="margin-top:10px"><button class="btn ghost sm" id="copyText" type="button">Copy results as text</button>
+      <button class="btn ghost sm" id="pngBtn" type="button">Save as image</button>
+      <button class="btn ghost sm" id="shareBtn" type="button">Copy share link</button>
+      <button class="btn ghost sm" id="pdfBtn" type="button">Save as PDF</button></div>
+    <p style="color:var(--muted); font-size:13px; margin-top:10px">Scores are saved on this device. Points: 10 for a first-try answer, 6 for a second try, 3 after that, 5 maximum when a hint was used. Solve 6 of 10 to unlock the next level. 8 or 9 solved gives 2 stars, 10 gives 3 stars.</p>
+  </main>
+
+  <!-- INTERVIEWER TOOLS -->
+  <main id="interview" hidden>
+    <div class="topbar">
+      <button class="btn ghost sm" id="backBtn3" type="button">&larr; Levels</button>
+      <div class="lvl">Interviewer tools</div>
+      <span></span>
+    </div>
+    <div class="row" style="margin-bottom:8px">
+      <button class="btn sm on" data-tab="results" type="button">Results dashboard</button>
+      <button class="btn ghost sm" data-tab="sheet" type="button">Answer sheet</button>
+      <button class="btn ghost sm" data-tab="editor" type="button">Question editor</button>
+    </div>
+    <p class="tsub" id="dbNote" style="margin-bottom:12px"></p>
+
+    <section data-pane="results">
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Rank</th><th>Candidate</th><th>Points</th><th>Stars</th><th>Levels</th><th>Solved</th><th>Last saved</th></tr></thead>
+          <tbody id="dashRows"></tbody>
+        </table>
+      </div>
+      <h3 class="thead" style="margin:18px 0 8px">Most missed questions</h3>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Problem</th><th>Wrong tries</th><th>First line of code</th></tr></thead>
+          <tbody id="missRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section data-pane="sheet" hidden>
+      <div class="row" style="margin-bottom:10px"><button class="btn sm" id="sheetCopy" type="button">Copy answer sheet</button></div>
+      <textarea class="csv" id="sheetOut" readonly style="min-height:420px"></textarea>
+    </section>
+
+    <section data-pane="editor" hidden>
+      <div class="row" style="margin-bottom:10px">
+        <select class="text" id="edPick" style="width:auto; max-width:100%"></select>
+        <span class="tsub" id="edStatus"></span>
+      </div>
+      <label class="tsub" for="edCode">Code</label>
+      <textarea class="csv" id="edCode" spellcheck="false" style="margin-top:4px"></textarea>
+      <label class="tsub" for="edOut" style="display:block; margin-top:10px">Expected output, one line each. An empty line means a blank line.</label>
+      <textarea class="csv" id="edOut" spellcheck="false" style="min-height:90px; margin-top:4px"></textarea>
+      <label class="tsub" for="edExp" style="display:block; margin-top:10px">Explanation</label>
+      <textarea class="csv" id="edExp" style="min-height:90px; margin-top:4px"></textarea>
+      <div class="row" style="margin-top:12px">
+        <button class="btn sm" id="edSave" type="button">Save question</button>
+        <button class="btn ghost sm" id="edRun" type="button">Run code</button>
+        <button class="btn ghost sm" id="edReset" type="button">Restore original</button>
+      </div>
+      <pre id="edConsole" style="white-space:pre-wrap; background:var(--code); color:var(--codefg); border:1px solid var(--line); border-radius:14px; padding:12px; min-height:40px; margin-top:12px"></pre>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span><b>Korivi Yaswanth</b></span><span>|</span><span>Founder</span><span>|</span><span>yaswanthinfotech</span><span>|</span><span>JS Basics Fundamentals</span>
+  </footer>
+</div>
+
+<!-- RESULT OVERLAY -->
+<div class="overlay" id="result" hidden>
+  <div class="modal">
+    <div class="eyebrow" id="resKicker">Level complete</div>
+    <div class="big" id="resStars"></div>
+    <h2 id="resTitle"></h2>
+    <p id="resText"></p>
+    <div class="btns">
+      <button class="btn" id="resNext" type="button">Next level &rarr;</button>
+      <button class="btn ghost" id="resReplay" type="button">Replay</button>
+      <button class="btn ghost" id="resReview" type="button">Review mistakes</button>
+      <button class="btn ghost" id="resMap" type="button">Levels</button>
+    </div>
+    <div id="wrongList" hidden></div>
+  </div>
+</div>
+<div class="overlay" id="cheat" hidden>
+  <div class="modal wide">
+    <div class="eyebrow">Cheat sheet</div>
+    <h2>Quick rules</h2>
+    <input class="text" id="glossQ" placeholder="Search the cheat sheet, for example hoisting or NaN" aria-label="Search cheat sheet" style="margin-bottom:10px">
+    <ul class="cheat" id="cheatList">
+      <li><b>var</b> is hoisted and starts as undefined. It can be redeclared.</li>
+      <li><b>let</b> and <b>const</b> are block scoped. Using them before their line throws a ReferenceError.</li>
+      <li><b>Function declarations</b> are hoisted with their body. If two share a name, the last one wins.</li>
+      <li>Missing arguments are undefined. Extra arguments are ignored.</li>
+      <li><b>==</b> converts types. <b>===</b> never converts.</li>
+      <li>Falsy values: 0, &quot;&quot;, null, undefined, NaN, false. Everything else is truthy, including &quot;0&quot;, [] and {}.</li>
+      <li><b>+</b> with a string joins text. <b>-</b>, <b>*</b> and <b>/</b> convert to numbers.</li>
+      <li><b>x++</b> returns the old value. <b>++x</b> returns the new value.</li>
+      <li><b>const</b> blocks reassignment, but the contents of an object or array can still change.</li>
+    </ul>
+    <button class="btn" id="cheatClose" type="button">Close</button>
+  </div>
+</div>
+<div class="overlay" id="keys" hidden>
+  <div class="modal wide">
+    <div class="eyebrow">Keyboard</div>
+    <h2>Shortcuts</h2>
+    <ul class="cheat">
+      <li><b>N</b> next question</li>
+      <li><b>H</b> hint</li>
+      <li><b>R</b> reveal the answer, once it is allowed</li>
+      <li><b>Ctrl+Enter</b> run the practice code</li>
+      <li><b>?</b> show or hide this panel</li>
+      <li><b>Esc</b> close any open panel</li>
+    </ul>
+    <button class="btn" id="keysClose" type="button">Close</button>
+  </div>
+</div>
+<div class="overlay" id="tour" hidden>
+  <div class="modal">
+    <div class="eyebrow">Welcome</div>
+    <h2 id="tourT"></h2>
+    <p id="tourD"></p>
+    <div class="dots" id="tourDots"></div>
+    <div class="btns">
+      <button class="btn ghost" id="tourSkip" type="button">Skip</button>
+      <button class="btn" id="tourNext" type="button">Next →</button>
+    </div>
+  </div>
+</div>
+<div class="overlay" id="concepts" hidden>
+  <div class="modal wide">
+    <div class="eyebrow">Concept cards</div>
+    <h2>Quick rules by topic</h2>
+    <div id="conceptList"></div>
+    <button class="btn" id="conceptClose" type="button">Close</button>
+  </div>
+</div>
+<div id="printSheet"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<script src="script.js"></script>
+
+</body></html>
